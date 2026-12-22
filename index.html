@@ -30,10 +30,10 @@ dialog{background:var(--deep);color:var(--text);border:3px solid var(--glow);tex
 .pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px}.pairs button{height:110px;padding:4px}#play .pairs img{height:96px;width:100%}
 </style></head><body>
 <header><img src="img/logo.webp" alt=""><h1>Cristalium Awards</h1>
-<p>Голосование 23–30 декабря (по Москве)</p>
+<p>Голосование 22–30 декабря (по Москве)</p><p id="left" style="font:1.6rem 'Russo One';margin:0 0 16px"></p>
 <div class="row" id="login"><button id="go">Войти через Discord</button></div></header>
 <main id="main"></main>
-<section id="games"><h2>Мини-игры</h2><div class="row"><button id="g1">Поймай кристаллы</button><button id="g2">Угадай, чей скин</button><button id="g3">Найди пару</button><button id="g4">Реакция</button></div><p id="info"></p><div id="play"></div></section><canvas id="fx"></canvas><dialog id="done"><h2>Твой голос принят</h2><img id="dimg" alt=""><p id="dname"></p><button onclick="done.close()">Закрыть</button></dialog><div id="msg" role="status"></div>
+<section id="games"><h2>Мини-игры</h2><div class="row"><button id="g1">Поймай кристаллы</button><button id="g2">Угадай, чей скин</button><button id="g3">Найди пару</button><button id="g4">Реакция</button></div><p id="info"></p><div id="play"></div></section><footer style="text-align:center;padding:24px 16px 90px">IP сервера: <b>mc.crystalium.fun</b><br>Сделано 22 декабря 2026 года<br>В создании участвовал Sasasaco</footer><canvas id="fx"></canvas><dialog id="done"><h2>Твой голос принят</h2><img id="dimg" alt=""><p id="dname"></p><button onclick="done.close()">Закрыть</button></dialog><div id="msg" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const db=supabase.createClient('https://slrnvyvqtnmlnzqrecvm.supabase.co','sb_publishable_zoy4-eeasWwpINKFdYUDKw_I76zoST-');
@@ -70,7 +70,7 @@ async function upload(f){
  const path=u.user.id+'/'+Date.now()+'.'+f.type.split('/')[1];
  let {error}=await db.storage.from('memes').upload(path,f);
  if(!error)({error}=await db.rpc('meme_add',{p:path}));
- say(error?'Не удалось загрузить (не больше 3 мемов, только картинки)':'Мем отправлен организатору на проверку')}
+ say(error?'Не удалось загрузить (не больше 3 мемов, только картинки)':'Мем отправлен на проверку администратору. Он появится после одобрения.')}
 async function draw(){
  const {data:{session}}=await db.auth.getSession();login.hidden=!!session;
  const {data:s,error}=await db.rpc('state');if(error){say('Не удалось загрузить голосование');return}
@@ -118,5 +118,7 @@ g3.onclick=()=>{reset();const pick=Object.keys(P).slice(0,15).sort(()=>Math.rand
 g4.onclick=()=>{reset();const b=el('button',play,'Жди, пока появится аметист');b.style.cssText='width:100%;height:240px';let go_=0;info.textContent='';
  const arm=()=>{go_=0;b.textContent='Жди, пока появится аметист';b.style.background='';timer=setTimeout(()=>{go_=performance.now();b.textContent='Жми!';b.style.background='#a855f7'},1000+Math.random()*3000)};
  b.onclick=()=>{if(b.textContent.startsWith('Ещё'))return arm();clearTimeout(timer);info.textContent=go_?'Твоя реакция: '+Math.round(performance.now()-go_)+' мс':'Слишком рано';b.textContent='Ещё раз';b.style.background=''};arm()};
+const tick2=()=>{const t=Math.max(0,Date.parse('2026-12-31T00:00:00+03:00')-Date.now())/1000|0;
+ left.textContent=t?`До конца: ${t/86400|0} д ${t/3600%24|0} ч ${t/60%60|0} мин ${t%60} с`:'Голосование завершено'};tick2();setInterval(tick2,1000);
 db.auth.onAuthStateChange(()=>setTimeout(draw));
 </script></body></html>
