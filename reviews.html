@@ -1,0 +1,67 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Оценка — Cristalium Awards</title>
+<link rel="icon" href="img/logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f0820;--deep:#1d1038;--violet:#7b3fe4;--glow:#c9a2ff;--text:#f3edff}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font:16px/1.5 Nunito,sans-serif}
+header{min-height:80vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:linear-gradient(transparent 50%,var(--ink)),url(img/bg.webp) center/cover}
+h1,h2{font-family:'Russo One',sans-serif;font-weight:400;margin:0;text-shadow:0 2px 16px #000}
+h1{font-size:clamp(2.4rem,9vw,5.5rem)}header img{width:100px}
+main{max-width:980px;margin:auto;padding:16px}
+section{padding:36px 0;border-bottom:2px solid var(--deep)}h2 small{display:block;font:1rem Nunito;color:var(--glow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0}
+button,input,select{font:inherit;color:var(--text);background:var(--deep);border:2px solid var(--violet);padding:10px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+button{cursor:pointer}button:hover{background:#31195e}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.card img{width:100%;height:190px;object-fit:contain;display:block}.card.on{background:var(--violet);border-color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}#msg{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;background:var(--violet);padding:12px}#msg:empty{display:none}
+#games{max-width:980px;margin:auto;padding:36px 16px 90px}#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.card{transition:transform .2s,filter .2s}.card:hover{transform:translateY(-6px) scale(1.03);filter:drop-shadow(0 0 12px var(--glow))}
+.card.on{animation:glow 1.6s ease-in-out infinite alternate}@keyframes glow{to{filter:drop-shadow(0 0 16px var(--glow))}}
+#play{position:relative}#play.field{height:360px;background:var(--deep);overflow:hidden}.gem{position:absolute;font-size:36px;padding:4px;background:none;border:0;clip-path:none}
+#play img{height:260px;max-width:100%;object-fit:contain;display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:linear-gradient(#0f0820cc,#0f0820ee),url(img/bg.webp) center/cover fixed,#0f0820}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 20% 30%,#7b3fe466,transparent 30%),radial-gradient(circle at 80% 70%,#c13fe455,transparent 32%);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(9%,-7%) scale(1.15)}}
+dialog{background:var(--deep);color:var(--text);border:3px solid var(--glow);text-align:center;max-width:90vw}dialog::backdrop{background:#000c}dialog img{max-height:55vh;max-width:100%;display:block;margin:12px auto;filter:drop-shadow(0 0 18px var(--glow))}
+.ame{position:absolute;width:34px;height:52px;border:0;padding:0;clip-path:polygon(50% 0,100% 28%,82% 82%,50% 100%,18% 82%,0 28%);background:linear-gradient(115deg,#e9d5ff 0 22%,#a855f7 23% 55%,#6b21a8 56% 80%,#3b0764)}
+.ame:hover{background:linear-gradient(115deg,#fff 0 22%,#c084fc 23% 55%,#7e22ce 56% 80%,#3b0764)}
+.stone{background:linear-gradient(135deg,#999,#444);height:38px}
+.pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px}.pairs button{height:110px;padding:4px}#play .pairs img{height:96px;width:100%}
+[hidden]{display:none!important}#me{align-items:center}#me img{width:44px;height:44px;border-radius:50%}
+</style></head><body>
+<main><p><a href="./" style="color:#c9a2ff">Назад к голосованию</a></p><h2>Оценка голосования</h2><p id="avg"></p>
+<div id="form" hidden><p id="who"></p><div class="row" id="stars"></div><textarea id="body" maxlength="1000" rows="4" style="width:100%;margin:12px 0;font:inherit;padding:10px;background:#1d1038;color:#fff;border:2px solid #7b3fe4" placeholder="Твой комментарий"></textarea>
+<p>Скриншот, видео или аудио (до 20 МБ). Отзыв с файлом появится после проверки администратором.</p><input id="file" type="file" accept="image/*,video/*,audio/*"> <button id="save">Отправить отзыв</button></div>
+<p id="guest" hidden>Чтобы оставить отзыв, <a href="./" style="color:#c9a2ff">войди через Discord на главной</a>.</p><div id="list"></div></main><div id="msg" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient('https://slrnvyvqtnmlnzqrecvm.supabase.co','sb_publishable_zoy4-eeasWwpINKFdYUDKw_I76zoST-');
+const el=(t,p,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p.append(e);return e};
+const say=t=>{msg.textContent=t;setTimeout(()=>msg.textContent='',5000)};
+let rating=0;const paint=()=>[...stars.children].forEach((b,i)=>b.textContent=i<rating?'★':'☆');
+for(let i=1;i<=5;i++){const b=el('button',stars);b.ariaLabel=i+' из 5';b.onclick=()=>{rating=i;paint()}}paint();
+async function draw(){
+ const {data:{session}}=await db.auth.getSession();form.hidden=!session;guest.hidden=!!session;
+ if(session)who.textContent='Отзыв от: '+(session.user.user_metadata.full_name||session.user.user_metadata.name);
+ const {data,error}=await db.rpc('fb_list');if(error){say('Не удалось загрузить отзывы');return}
+ avg.textContent=data.count?`Средняя оценка: ${data.avg} из 5 (отзывов: ${data.count})`:'Отзывов пока нет. Будь первым!';
+ list.textContent='';
+ for(const r of data.items){const c=el('section',list);el('b',c,r.name+' '+'★'.repeat(r.stars)+'☆'.repeat(5-r.stars));el('p',c,r.body);
+  if(r.path){const u=db.storage.from('reviews').getPublicUrl(r.path).data.publicUrl,ext=r.path.split('.').pop().toLowerCase();
+   const t=['mp4','webm','mov'].includes(ext)?'video':['mp3','wav','ogg','m4a','mpeg'].includes(ext)?'audio':'img';const m=el(t,c);m.src=u;m.style.maxWidth='100%';m.style.maxHeight='420px';if(t==='img')m.alt='Вложение';else m.controls=true}
+  if(data.admin){const row=el('div',c);row.className='row';
+   const act=(text,ok)=>el('button',row,text).onclick=async()=>{const {error}=await db.rpc('fb_mod',{u:r.id,ok});if(error)say('Не получилось');draw()};
+   if(!r.approved)act('Принять',true);act('Удалить',false)}
+  else if(!r.approved)el('p',c,'Ждёт проверки')}}
+save.onclick=async()=>{
+ const {data:{session}}=await db.auth.getSession();if(!session)return draw();
+ if(!rating)return say('Поставь оценку от 1 до 5');
+ const f=file.files[0];let path=null;save.disabled=true;
+ if(f){if(f.size>20e6){save.disabled=false;return say('Файл должен быть меньше 20 МБ')}
+  path=session.user.id+'/'+Date.now()+'.'+f.name.split('.').pop();
+  const {error}=await db.storage.from('reviews').upload(path,f);if(error){save.disabled=false;return say('Файл не загрузился')}}
+ const {error}=await db.rpc('fb_save',{s:rating,b:body.value.trim(),p:path});save.disabled=false;
+ say(error?'Не удалось отправить отзыв':path?'Отзыв отправлен на проверку':'Отзыв опубликован');if(!error){file.value='';draw()}};
+db.auth.onAuthStateChange(()=>setTimeout(draw));
+</script></body></html>

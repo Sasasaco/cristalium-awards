@@ -32,7 +32,7 @@ dialog{background:var(--deep);color:var(--text);border:3px solid var(--glow);tex
 </style></head><body>
 <header><img src="img/logo.webp" alt=""><h1>Cristalium Awards</h1>
 <p>Голосование 22–30 декабря (по Москве)</p><p id="left" style="font:1.6rem 'Russo One';margin:0 0 16px"></p>
-<div class="row" id="login"><button id="go">Войти через Discord</button></div><div class="row" id="me" hidden></div></header>
+<div class="row" id="login"><button id="go">Войти через Discord</button></div><div class="row" id="me" hidden></div><p><a href="reviews.html" style="color:#fff;font-weight:700">Оценить голосование</a></p></header>
 <section id="admin" style="max-width:980px;margin:auto;padding:16px" hidden></section><main id="main"></main>
 <section id="games"><h2>Мини-игры</h2><div class="row"><button id="g1">Поймай кристаллы</button><button id="g2">Угадай, чей скин</button><button id="g3">Найди пару</button><button id="g4">Реакция</button></div><p id="info"></p><div id="play"></div></section><footer style="text-align:center;padding:24px 16px 90px">IP сервера: <b>mc.crystalium.fun</b><br>Сделано 22 декабря 2026 года<br>В создании участвовал Sasasaco</footer><canvas id="fx"></canvas><dialog id="done"><h2>Твой голос принят</h2><img id="dimg" alt=""><p id="dname"></p><button onclick="done.close()">Закрыть</button></dialog><div id="msg" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -51,8 +51,9 @@ const C=[['unsung','Незаметный герой','Unsung Hero','Много �
 ['sharp','Муха не пролетит','Nothing Gets Past','Замечает любое нарушение'],
 ['meme','Мем месяца','Meme of the Month','Самый смешной момент'],
 ['rookie','Новичок месяца','Rookie of the Month','Недавно пришёл и уже отличился'],
-['slacker','Прогульщик месяца','Slacker of the Month','Чаще всех пропадал']];
-const P={MrProstinka:'prostinka','Лунар':'lunar','Тусон':'tuson',_VarLoganPie_:'varlogan','Фокер':'foker','Демон':'demon',Taihei_:'taihei','FlamePiska':'flame',Sasasaco:'sasasaco',sh43wty:'sh43wty','1sww':'1sww','Фроузен':'frozen',Bat0n_:'baton',MrKover:'mrkover',K1rmip:'k1rmip','Коридор':'mem1',Jackbox:'mem2','Рыба в шляпе':'mem3','Вась':'mem4','Тот самый стул':'mem5'};
+['slacker','Прогульщик месяца','Slacker of the Month','Чаще всех пропадал'],
+['shame','Позор месяца','','Самый эпичный провал месяца']];
+const P={qeez1t:'qeez1t',MrProstinka:'prostinka','Лунар':'lunar','Тусон':'tuson',_VarLoganPie_:'varlogan','Фокер':'foker','Демон':'demon',Taihei_:'taihei','FlamePiska':'flame',Sasasaco:'sasasaco',sh43wty:'sh43wty','1sww':'1sww','Фроузен':'frozen',Bat0n_:'baton',MrKover:'mrkover',K1rmip:'k1rmip','Коридор':'mem1',Jackbox:'mem2','Рыба в шляпе':'mem3','Вась':'mem4','Тот самый стул':'mem5'};
 const url=n=>n.includes('/')?db.storage.from('memes').getPublicUrl(n).data.publicUrl:'img/'+(P[n]||'logo')+'.webp';
 const label=n=>n.includes('/')?'Мем участника':n;
 const el=(t,p,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p.append(e);return e};
@@ -90,7 +91,7 @@ async function draw(){
    const i=el('img',b);i.src=url(n);i.alt=label(n);el('div',b,label(n));b.onclick=()=>send(id,n)}
   if(s.results){for(const [n,k] of s.results[id]||[])el('div',sec,label(n)+': '+k);continue}
   if(s.mine?.[id])el('p',sec,'Твой голос: '+label(s.mine[id]));
-  if(['unsung','king','caring','monster','antitoxic','sharp','slacker'].includes(id)){
+  if(['unsung','king','caring','monster','antitoxic','sharp','slacker','shame'].includes(id)){
    const sel=el('select',sec);el('option',sel,'Выбрать из команды').value='';s.team.forEach(n=>el('option',sel,n));sel.onchange=()=>sel.value&&send(id,sel.value)}
   if(id==='meme'){el('p',sec,'Загрузи свой мем (картинка до 2 МБ):');const f=el('input',sec);f.type='file';f.accept='image/png,image/jpeg,image/webp,image/gif';f.onchange=()=>upload(f.files[0])}
  }
