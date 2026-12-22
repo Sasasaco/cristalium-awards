@@ -28,11 +28,12 @@ dialog{background:var(--deep);color:var(--text);border:3px solid var(--glow);tex
 .ame:hover{background:linear-gradient(115deg,#fff 0 22%,#c084fc 23% 55%,#7e22ce 56% 80%,#3b0764)}
 .stone{background:linear-gradient(135deg,#999,#444);height:38px}
 .pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px}.pairs button{height:110px;padding:4px}#play .pairs img{height:96px;width:100%}
+[hidden]{display:none!important}#me{align-items:center}#me img{width:44px;height:44px;border-radius:50%}
 </style></head><body>
 <header><img src="img/logo.webp" alt=""><h1>Cristalium Awards</h1>
 <p>Голосование 22–30 декабря (по Москве)</p><p id="left" style="font:1.6rem 'Russo One';margin:0 0 16px"></p>
-<div class="row" id="login"><button id="go">Войти через Discord</button></div></header>
-<main id="main"></main>
+<div class="row" id="login"><button id="go">Войти через Discord</button></div><div class="row" id="me" hidden></div></header>
+<section id="admin" style="max-width:980px;margin:auto;padding:16px" hidden></section><main id="main"></main>
 <section id="games"><h2>Мини-игры</h2><div class="row"><button id="g1">Поймай кристаллы</button><button id="g2">Угадай, чей скин</button><button id="g3">Найди пару</button><button id="g4">Реакция</button></div><p id="info"></p><div id="play"></div></section><footer style="text-align:center;padding:24px 16px 90px">IP сервера: <b>mc.crystalium.fun</b><br>Сделано 22 декабря 2026 года<br>В создании участвовал Sasasaco</footer><canvas id="fx"></canvas><dialog id="done"><h2>Твой голос принят</h2><img id="dimg" alt=""><p id="dname"></p><button onclick="done.close()">Закрыть</button></dialog><div id="msg" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -51,7 +52,7 @@ const C=[['unsung','Незаметный герой','Unsung Hero','Много �
 ['meme','Мем месяца','Meme of the Month','Самый смешной момент'],
 ['rookie','Новичок месяца','Rookie of the Month','Недавно пришёл и уже отличился'],
 ['slacker','Прогульщик месяца','Slacker of the Month','Чаще всех пропадал']];
-const P={MrProstinka:'prostinka','Лунар':'lunar','Тусон':'tuson',_VarLoganPie_:'varlogan','Фокер':'foker','Демон':'demon',Taihei_:'taihei','Флам писка':'flame',Sasasaco:'sasasaco',sh43wty:'sh43wty','1sww':'1sww','Фроузен':'frozen',Bat0n_:'baton',MrKover:'mrkover',K1rmip:'k1rmip','Коридор':'mem1',Jackbox:'mem2','Рыба в шляпе':'mem3','Вась':'mem4','Тот самый стул':'mem5'};
+const P={MrProstinka:'prostinka','Лунар':'lunar','Тусон':'tuson',_VarLoganPie_:'varlogan','Фокер':'foker','Демон':'demon',Taihei_:'taihei','FlamePiska':'flame',Sasasaco:'sasasaco',sh43wty:'sh43wty','1sww':'1sww','Фроузен':'frozen',Bat0n_:'baton',MrKover:'mrkover',K1rmip:'k1rmip','Коридор':'mem1',Jackbox:'mem2','Рыба в шляпе':'mem3','Вась':'mem4','Тот самый стул':'mem5'};
 const url=n=>n.includes('/')?db.storage.from('memes').getPublicUrl(n).data.publicUrl:'img/'+(P[n]||'logo')+'.webp';
 const label=n=>n.includes('/')?'Мем участника':n;
 const el=(t,p,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p.append(e);return e};
@@ -72,7 +73,13 @@ async function upload(f){
  if(!error)({error}=await db.rpc('meme_add',{p:path}));
  say(error?'Не удалось загрузить (не больше 3 мемов, только картинки)':'Мем отправлен на проверку администратору. Он появится после одобрения.')}
 async function draw(){
- const {data:{session}}=await db.auth.getSession();login.hidden=!!session;
+ const {data:{session}}=await db.auth.getSession();login.hidden=!!session;me.hidden=!session;me.textContent='';
+ if(session){const m=session.user.user_metadata||{};if(m.avatar_url){const i=el('img',me);i.src=m.avatar_url;i.alt=''}
+  el('b',me,'Ты вошёл как '+(m.full_name||m.name||session.user.email));el('button',me,'Выйти').onclick=()=>db.auth.signOut()}
+ const {data:wait}=session?await db.rpc('pending'):{data:null};admin.hidden=!wait;admin.textContent='';
+ if(wait){el('h2',admin,'Мемы на проверке: '+wait.length);const g=el('div',admin);g.className='grid';
+  for(const p of wait){const c=el('div',g);c.className='card';const i=el('img',c);i.src=url(p);i.alt='Мем на проверке';
+   for(const [t,ok] of [['Принять',true],['Отклонить',false]])el('button',c,t).onclick=async()=>{const {error}=await db.rpc('review',{p,ok});say(error?'Не получилось':ok?'Мем принят':'Мем отклонён');draw()}}}
  const {data:s,error}=await db.rpc('state');if(error){say('Не удалось загрузить голосование');return}
  main.textContent='';
  for(const [id,ru,,d] of C){
