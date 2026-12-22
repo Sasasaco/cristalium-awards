@@ -1,0 +1,68 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cristalium Awards</title>
+<link rel="icon" href="img/logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f0820;--deep:#1d1038;--violet:#7b3fe4;--glow:#c9a2ff;--text:#f3edff}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font:16px/1.5 Nunito,sans-serif}
+header{min-height:80vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:linear-gradient(transparent 50%,var(--ink)),url(img/bg.webp) center/cover}
+h1,h2{font-family:'Russo One',sans-serif;font-weight:400;margin:0;text-shadow:0 2px 16px #000}
+h1{font-size:clamp(2.4rem,9vw,5.5rem)}header img{width:100px}
+main{max-width:980px;margin:auto;padding:16px}
+section{padding:36px 0;border-bottom:2px solid var(--deep)}h2 small{display:block;font:1rem Nunito;color:var(--glow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0}
+button,input,select{font:inherit;color:var(--text);background:var(--deep);border:2px solid var(--violet);padding:10px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+button{cursor:pointer}button:hover{background:#31195e}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.card img{width:100%;height:190px;object-fit:contain;display:block}.card.on{background:var(--violet);border-color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}#msg{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;background:var(--violet);padding:12px}#msg:empty{display:none}
+</style></head><body>
+<header><img src="img/logo.webp" alt=""><h1>Cristalium Awards</h1>
+<p>Голосование 23–30 декабря (по Москве)<br>Voting is open December 23–30 (Moscow time)</p>
+<div class="row" id="login"><input id="mail" type="email" placeholder="Почта / Email"><button id="go">Получить ссылку для входа / Get sign-in link</button></div></header>
+<main id="main"></main><div id="msg" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient('https://slrnvyvqtnmlnzqrecvm.supabase.co','sb_publishable_zoy4-eeasWwpINKFdYUDKw_I76zoST-');
+const C=[['unsung','Незаметный герой','Unsung Hero','Много помогает, но его редко замечают'],
+['king','Король сервера','King of the Server','Самый уважаемый и яркий игрок'],
+['queen','Королева сервера','Queen of the Server','Самая уважаемая и яркая участница'],
+['caring','Забота сервера','Most Caring','Всегда поддержит и поможет'],
+['monster','Монстр 24/7','24/7 Monster','Кажется, не выходит с сервера'],
+['antitoxic','Антитоксик','Anti-Toxic','Гасит конфликты и держит добрую атмосферу'],
+['helper','Хелпер месяца','Helper of the Month','Лучше всех помогал игрокам'],
+['mod','Модер месяца','Moderator of the Month','Честно и быстро решал проблемы'],
+['curator','Куратор месяца','Curator of the Month','Лучше всех руководил командой'],
+['builder','Билдер месяца','Builder of the Month','Самые крутые постройки'],
+['sharp','Муха не пролетит','Nothing Gets Past','Замечает любое нарушение'],
+['meme','Мем месяца','Meme of the Month','Самый смешной момент'],
+['rookie','Новичок месяца','Rookie of the Month','Недавно пришёл и уже отличился'],
+['slacker','Прогульщик месяца','Slacker of the Month','Чаще всех пропадал']];
+const P={MrProstinka:'prostinka','Лунар':'lunar','Тусон':'tuson',_VarLoganPie_:'varlogan','Фокер':'foker','Демон':'demon',Taihei_:'taihei','Флам писка':'flame',Sasasaco:'sasasaco',sh43wty:'sh43wty','1sww':'1sww','Фроузен':'frozen',Bat0n_:'baton',MrKover:'mrkover',K1rmip:'k1rmip','Коридор':'mem1',Jackbox:'mem2','Рыба в шляпе':'mem3','Вась':'mem4','Тот самый стул':'mem5'};
+const el=(t,p,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p.append(e);return e};
+const say=t=>{msg.textContent=t;setTimeout(()=>msg.textContent='',5000)};
+go.onclick=async()=>{const {error}=await db.auth.signInWithOtp({email:mail.value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});say(error?'Не получилось: '+error.message:'Письмо отправлено, открой ссылку из него / Check your email')};
+async function send(c,n){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){say('Сначала войди по почте / Sign in first');mail.focus();return}
+ const {data,error}=await db.rpc('vote',{c,n});
+ say(error?'Ошибка, попробуй ещё раз / Error':{ok:'Голос принят / Vote saved',pending:'Вариант отправлен на проверку / Waiting for approval',closed:'Голосование сейчас закрыто / Voting is closed',bad:'Ник: от 1 до 30 символов'}[data]);
+ if(!error)draw()}
+async function draw(){
+ const {data:{session}}=await db.auth.getSession();login.hidden=!!session;
+ const {data:s,error}=await db.rpc('state');if(error){say('Не удалось загрузить голосование / Loading failed');return}
+ main.textContent='';
+ for(const [id,ru,en,d] of C){
+  const sec=el('section',main),h=el('h2',sec,ru);el('small',h,en);el('p',sec,d);
+  const g=el('div',sec);g.className='grid';
+  for(const n of s.nominees?.[id]||[]){
+   const b=el('button',g);b.className='card'+(s.mine?.[id]===n?' on':'');
+   const i=el('img',b);i.src='img/'+(P[n]||'logo')+'.webp';i.alt='';el('div',b,n);b.onclick=()=>send(id,n)}
+  if(s.results){for(const [n,k] of s.results[id]||[])el('div',sec,n+': '+k);continue}
+  if(!g.children.length)el('p',g,'Пока никого. Предложи первым! / Be the first to nominate');
+  if(s.mine?.[id])el('p',sec,'Твой голос / Your vote: '+s.mine[id]);
+  const r=el('div',sec);r.className='row';
+  if(id!=='meme'){const sel=el('select',r);el('option',sel,'Выбрать из команды / Pick from team').value='';s.team.forEach(n=>el('option',sel,n));sel.onchange=()=>sel.value&&send(id,sel.value)}
+  const inp=el('input',r);inp.placeholder='Свой вариант / Your own';inp.maxLength=30;
+  el('button',r,'Предложить / Suggest').onclick=()=>inp.value.trim()&&send(id,inp.value)}
+}
+db.auth.onAuthStateChange(()=>setTimeout(draw));
+</script></body></html>
