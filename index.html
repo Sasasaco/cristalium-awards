@@ -89,7 +89,7 @@ async function draw(){
   const g=el('div',sec);g.className='grid';
   for(const n of s.nominees?.[id]||[]){
    const b=el('button',g);b.className='card'+(s.mine?.[id]===n?' on':'');
-   const i=el('img',b);i.loading='lazy';i.onerror=()=>{i.onerror=null;i.src='img/logo.webp'};i.src=url(n);i.alt=label(n);el('div',b,label(n));b.onclick=()=>send(id,n)}
+   const i=el('img',b);i.loading='lazy';i.onerror=()=>{if(!P[n]&&!i.dataset.b&&/^\w{3,16}$/.test(n)){i.dataset.b=1;i.src='https://mc-heads.net/body/'+n+'/300'}else{i.onerror=null;i.src='img/logo.webp'}};i.src=url(n);i.alt=label(n);el('div',b,label(n));b.onclick=()=>send(id,n)}
   if(id==='ex'&&!g.children.length)el('p',sec,'Номинанты скоро появятся');
   if(s.results){for(const [n,k] of s.results[id]||[])el('div',sec,label(n)+': '+k);continue}
   if(s.mine?.[id])el('p',sec,'Твой голос: '+label(s.mine[id]));
