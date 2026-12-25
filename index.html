@@ -52,9 +52,10 @@ const C=[['unsung','Незаметный герой','Unsung Hero','Много �
 ['meme','Мем месяца','Meme of the Month','Самый смешной момент'],
 ['rookie','Новичок месяца','Rookie of the Month','Недавно пришёл и уже отличился'],
 ['slacker','Прогульщик месяца','Slacker of the Month','Чаще всех пропадал'],
-['shame','Позор месяца','','Самый эпичный провал месяца']];
+['shame','Позор месяца','','Самый эпичный провал месяца'],
+['ex','Лучший бывший','','Ушёл из команды, но его до сих пор вспоминают добрым словом']];
 const P={qeez1t:'qeez1t',MrProstinka:'prostinka','Лунар':'lunar','Тусон':'tuson',_VarLoganPie_:'varlogan','Фокер':'foker','Демон':'demon',Taihei_:'taihei','FlamePiska':'flame',Sasasaco:'sasasaco',sh43wty:'sh43wty','1sww':'1sww','Фроузен':'frozen',Bat0n_:'baton',MrKover:'mrkover',K1rmip:'k1rmip','Коридор':'mem1',Jackbox:'mem2','Рыба в шляпе':'mem3','Вась':'mem4','Тот самый стул':'mem5'};
-const url=n=>n.includes('/')?db.storage.from('memes').getPublicUrl(n).data.publicUrl:'img/'+(P[n]||'logo')+'.webp';
+const url=n=>n.includes('/')?db.storage.from('memes').getPublicUrl(n).data.publicUrl:P[n]?'img/'+P[n]+'.webp':/^\w{3,16}$/.test(n)?'https://starlightskins.lunareclipse.studio/render/default/'+n+'/full':'img/logo.webp';
 const label=n=>n.includes('/')?'Мем участника':n;
 const el=(t,p,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p.append(e);return e};
 const say=t=>{msg.textContent=t;setTimeout(()=>msg.textContent='',5000)};
@@ -88,7 +89,8 @@ async function draw(){
   const g=el('div',sec);g.className='grid';
   for(const n of s.nominees?.[id]||[]){
    const b=el('button',g);b.className='card'+(s.mine?.[id]===n?' on':'');
-   const i=el('img',b);i.src=url(n);i.alt=label(n);el('div',b,label(n));b.onclick=()=>send(id,n)}
+   const i=el('img',b);i.loading='lazy';i.onerror=()=>{i.onerror=null;i.src='img/logo.webp'};i.src=url(n);i.alt=label(n);el('div',b,label(n));b.onclick=()=>send(id,n)}
+  if(id==='ex'&&!g.children.length)el('p',sec,'Номинанты скоро появятся');
   if(s.results){for(const [n,k] of s.results[id]||[])el('div',sec,label(n)+': '+k);continue}
   if(s.mine?.[id])el('p',sec,'Твой голос: '+label(s.mine[id]));
   if(['unsung','king','caring','monster','antitoxic','sharp','slacker','shame'].includes(id)){
